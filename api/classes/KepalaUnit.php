@@ -28,14 +28,14 @@ class KepalaUnit extends Pengguna
         );
     }
 
-    public function setujuiPermohonan(): void
+    public function setujuiPermohonan(Permohonan $permohonan, string $waktu): void
     {
-        // Proses persetujuan permohonan
+        $permohonan->setujui($waktu);
     }
 
-    public function tolakPermohonan(): void
+    public function tolakPermohonan(Permohonan $permohonan, string $alasan, string $waktu): void
     {
-        // Proses penolakan permohonan
+        $permohonan->tolak($alasan, $waktu);
     }
 
     public function getHakAkses(): array

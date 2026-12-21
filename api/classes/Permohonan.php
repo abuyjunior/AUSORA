@@ -76,4 +76,49 @@ class Permohonan
     {
         return $this->idAula;
     }
+
+    public function teruskan(int $idTu, string $waktu): void
+    {
+        if ($this->status !== 'Menunggu') {
+            throw new DomainException('Hanya permohonan berstatus Menunggu yang dapat diteruskan.');
+        }
+        if ($idTu < 1) {
+            throw new InvalidArgumentException('ID petugas TU tidak valid.');
+        }
+        $this->status = 'Diteruskan';
+        $this->idTuPenerus = $idTu;
+        $this->waktuDiteruskan = $waktu;
+        $this->diperbaruiPada = $waktu;
+    }
+
+    public function setujui(string $waktu): void
+    {
+        if ($this->status !== 'Diteruskan') {
+            throw new DomainException('Hanya permohonan berstatus Diteruskan yang dapat disetujui.');
+        }
+        $this->status = 'Disetujui';
+        $this->diperbaruiPada = $waktu;
+    }
+
+    public function tolak(string $alasan, string $waktu): void
+    {
+        if ($this->status !== 'Diteruskan') {
+            throw new DomainException('Hanya permohonan berstatus Diteruskan yang dapat ditolak.');
+        }
+        if (trim($alasan) === '') {
+            throw new InvalidArgumentException('Alasan penolakan wajib diisi.');
+        }
+        $this->status = 'Ditolak';
+        $this->diperbaruiPada = $waktu;
+    }
+
+    public function batalkan(string $waktu): void
+    {
+        if ($this->status !== 'Menunggu') {
+            throw new DomainException('Hanya permohonan berstatus Menunggu yang dapat dibatalkan.');
+        }
+        $this->status = 'Dibatalkan';
+        $this->waktuDibatalkan = $waktu;
+        $this->diperbaruiPada = $waktu;
+    }
 }
