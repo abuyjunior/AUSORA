@@ -30,7 +30,15 @@ class Pemohon extends Pengguna
 
     public function ajukanPeminjaman(): void
     {
-        // Proses pengajuan peminjaman
+        // Pengajuan baru diproses oleh PermohonanService dan repository.
+    }
+
+    public function batalkanPermohonan(Permohonan $permohonan, string $waktu): void
+    {
+        if ($permohonan->getIdPemohon() !== $this->getIdPengguna()) {
+            throw new DomainException('Permohonan tidak ditemukan.');
+        }
+        $permohonan->batalkan($waktu);
     }
 
     public function getHakAkses(): array

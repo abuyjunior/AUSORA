@@ -15,6 +15,18 @@ require_once __DIR__ . '/classes/Aula.php';
 require_once __DIR__ . '/classes/Permohonan.php';
 require_once __DIR__ . '/classes/DokumenPendukung.php';
 require_once __DIR__ . '/classes/CatatanKesiapan.php';
+
+// Lapisan repository dan service untuk pemisahan akses data dan aturan bisnis.
+require_once __DIR__ . '/repositories/BaseRepository.php';
+require_once __DIR__ . '/repositories/AulaRepository.php';
+require_once __DIR__ . '/repositories/PermohonanRepository.php';
+require_once __DIR__ . '/repositories/PenggunaRepository.php';
+require_once __DIR__ . '/repositories/UnitRepository.php';
+require_once __DIR__ . '/services/AulaService.php';
+require_once __DIR__ . '/services/PermohonanService.php';
+require_once __DIR__ . '/services/PenggunaService.php';
+require_once __DIR__ . '/services/LaporanService.php';
+
 date_default_timezone_set($CFG['timezone']);
 error_reporting(E_ALL);
 ini_set('display_errors', !empty($CFG['debug']) ? '1' : '0');
@@ -43,6 +55,7 @@ function send(array $data, int $code = 200)
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
+/** @param mixed $msgs */
 function fail($msgs, int $code = 400)
 {
     $list = array_values((array) $msgs);
@@ -86,6 +99,7 @@ function body(): array
         fail('Data tidak terbaca (mungkin ukuran unggahan melebihi batas server).');
     return $d;
 }
+/** @param mixed $v */
 function str($v, int $max = 255): string
 {
     $s = is_string($v) ? trim($v) : (is_numeric($v) ? (string) $v : '');
@@ -96,6 +110,7 @@ function now_dt(): string
 {
     return date('Y-m-d H:i:s');
 }                 // WIB
+/** @param mixed $dt */
 function ms($dt)
 {
     return $dt ? strtotime((string) $dt) * 1000 : null;
@@ -251,6 +266,7 @@ const BOOKING_SELECT = "SELECT p.*, u.nama_lengkap AS nama_pemohon, u.email AS e
     LEFT JOIN pengguna kp ON kp.id_pengguna = k.id_kepala_unit
     LEFT JOIN dokumen_pendukung d ON d.id_permohonan = p.id_permohonan";
 
+/** @param int|string $id */
 function b_code($id): string
 {
     return 'AU-' . str_pad((string) $id, 5, '0', STR_PAD_LEFT);
@@ -329,12 +345,14 @@ function m_out(array $r): array
 }
 
 /* ---------- Validasi bersama ---------- */
+/** @param mixed $s */
 function valid_date($s): bool
 {
     if (!is_string($s) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $s, $m))
         return false;
     return checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
 }
+/** @param mixed $s */
 function valid_time($s): bool
 {
     return is_string($s) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $s);

@@ -28,9 +28,15 @@ class TU extends Pengguna
         );
     }
 
-    public function catatKesiapanAula(): void
+    public function catatKesiapanAula(Permohonan $permohonan, CatatanKesiapan $catatan, string $waktu): void
     {
-        // Proses pencatatan kesiapan aula
+        if ($catatan->getIdPermohonan() !== $permohonan->getIdPermohonan()) {
+            throw new DomainException('Catatan kesiapan tidak sesuai dengan permohonan.');
+        }
+        if ($catatan->getIdTu() !== $this->getIdPengguna()) {
+            throw new DomainException('Petugas TU tidak sesuai dengan catatan kesiapan.');
+        }
+        $permohonan->teruskan($this->getIdPengguna(), $waktu);
     }
 
     public function kelolaDataAula(): void

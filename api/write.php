@@ -172,6 +172,7 @@ function conflict_msg(array $c, string $roomName, string $tgl): string
 }
 
 /* Simpan dokumen pendukung (data URL base64) ke api/storage/docs; kembalikan [nama, tipe, ukuran, lokasi] */
+/** @param mixed $doc */
 function save_doc($doc): array
 {
     if (!is_array($doc) || !is_string($doc['data'] ?? null) || !is_string($doc['name'] ?? null))
